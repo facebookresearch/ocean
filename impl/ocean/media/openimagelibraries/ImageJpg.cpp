@@ -104,6 +104,23 @@ Frame ImageJpg::decodeImage(const void* buffer, const size_t size)
 		return Frame();
 	}
 
+	if (jpeg_has_multiple_scans(&decompressStruct))
+	{
+		uint64_t requiredBytes = uint64_t(decompressStruct.output_width) * uint64_t(decompressStruct.output_height) * 3ull;
+
+		for (int componentIndex = 0; componentIndex < decompressStruct.num_components; ++componentIndex)
+		{
+			const jpeg_component_info& componentInfo = decompressStruct.comp_info[componentIndex];
+
+			requiredBytes += uint64_t(componentInfo.width_in_blocks) * uint64_t(componentInfo.height_in_blocks) * uint64_t(sizeof(JBLOCK));
+		}
+
+		if (requiredBytes >= (uint64_t(1ull) << 32u))
+		{
+			return Frame();
+		}
+	}
+
 	// we start the decompression
 	jpeg_start_decompress(&decompressStruct);
 
