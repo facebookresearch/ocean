@@ -12,6 +12,7 @@
 
 #include "ocean/base/HighPerformanceTimer.h"
 #include "ocean/base/RandomI.h"
+#include "ocean/base/ScopedFunction.h"
 #include "ocean/base/Timestamp.h"
 #include "ocean/base/WorkerPool.h"
 
@@ -31,6 +32,7 @@
 
 #ifdef OCEAN_MEDIA_OIL_SUPPORT_PNG
 	#include "ocean/media/openimagelibraries/ImagePng.h"
+	#include <png.h>
 #endif
 
 #ifdef OCEAN_MEDIA_OIL_SUPPORT_TIF
@@ -104,6 +106,11 @@ bool TestOpenImageLibraries::test(const double testDuration, const TestSelector&
 		Log::info() << " ";
 		Log::info() << "-";
 		Log::info() << " ";
+	}
+
+	if (selector.shouldRun("pngcolorprofiles"))
+	{
+		testResult = testPngColorProfiles();
 	}
 
 	if (selector.shouldRun("pngdecodestresstest"))
@@ -378,6 +385,11 @@ TEST_F(TestOpenImageLibrariesGTestInstance, JpgImageRGB24Recorder)
 #endif // OCEAN_MEDIA_OIL_SUPPORT_JPG
 
 #ifdef OCEAN_MEDIA_OIL_SUPPORT_PNG
+
+TEST_F(TestOpenImageLibrariesGTestInstance, PngColorProfiles)
+{
+	EXPECT_TRUE(TestOpenImageLibraries::testPngColorProfiles());
+}
 
 TEST_F(TestOpenImageLibrariesGTestInstance, PngImageY8UpperLeft)
 {
@@ -1178,6 +1190,106 @@ bool TestOpenImageLibraries::testPngImageEncodeDecode(const unsigned int width, 
 	Log::info() << "Validation: " << validation;
 
 	return validation.succeeded();
+}
+
+bool TestOpenImageLibraries::testPngColorProfiles()
+{
+	const Frame source = CV::CVUtilities::randomizedFrame(FrameType(32u, 24u, FrameType::FORMAT_RGB24, FrameType::ORIGIN_UPPER_LEFT));
+
+	for (const std::string& profileName : {std::string(), std::string("Display P3"), std::string("sRGB IEC61966-2.1")})
+	{
+		Media::Image::Properties properties;
+		properties.colorProfileName_ = profileName;
+
+		std::vector<uint8_t> buffer;
+		if (!Media::OpenImageLibraries::Image::encodeImage(source, "png", buffer, false, nullptr, properties))
+		{
+			return false;
+		}
+
+		const Frame decoded = Media::OpenImageLibraries::ImagePng::decodeImage(buffer.data(), buffer.size());
+		double minDifference, averageDifference, maxDifference;
+		if (!decoded.isValid() || !determineSimilarity(source, decoded, minDifference, averageDifference, maxDifference) || maxDifference != 0.0)
+		{
+			return false;
+		}
+
+		bool hasIccp = false;
+		bool hasSrgb = false;
+		bool hasIdat = false;
+		for (size_t offset = 8u; offset + 12u <= buffer.size();)
+		{
+			const uint8_t* chunk = buffer.data() + offset;
+			const size_t length = (size_t(chunk[0]) << 24u) | (size_t(chunk[1]) << 16u) | (size_t(chunk[2]) << 8u) | size_t(chunk[3]);
+			if (length > buffer.size() - offset - 12u)
+			{
+				return false;
+			}
+
+			if (memcmp(chunk + 4u, "iCCP", 4u) == 0)
+			{
+				if (hasIdat)
+				{
+					return false;
+				}
+				hasIccp = true;
+			}
+			else if (memcmp(chunk + 4u, "sRGB", 4u) == 0)
+			{
+				hasSrgb = true;
+			}
+			else if (memcmp(chunk + 4u, "IDAT", 4u) == 0)
+			{
+				hasIdat = true;
+			}
+			offset += length + 12u;
+		}
+
+		if (hasIccp != (profileName == "Display P3") || hasSrgb != (profileName == "sRGB IEC61966-2.1"))
+		{
+			return false;
+		}
+
+		png_structp png = png_create_read_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
+		if (png == nullptr)
+		{
+			return false;
+		}
+
+		png_infop info = png_create_info_struct(png);
+		const ScopedFunctionVoid destroyPng(std::bind(&png_destroy_read_struct, &png, &info, nullptr));
+		if (info == nullptr || setjmp(png_jmpbuf(png)))
+		{
+			return false;
+		}
+
+		std::pair<const uint8_t*, size_t> input(buffer.data(), buffer.size());
+		png_set_read_fn(png, &input, [](png_structp reader, png_bytep bytes, png_size_t count)
+		{
+			auto& data = *static_cast<std::pair<const uint8_t*, size_t>*>(png_get_io_ptr(reader));
+			if (count > data.second)
+			{
+				png_error(reader, "Truncated test PNG");
+			}
+			memcpy(bytes, data.first, count);
+			data.first += count;
+			data.second -= count;
+		});
+		png_read_info(png, info);
+
+		png_charp name = nullptr;
+		png_bytep profile = nullptr;
+		png_uint_32 profileSize = 0u;
+		int compression = -1;
+		const bool readIccp = png_get_iCCP(png, info, &name, &compression, &profile, &profileSize) != 0u;
+		if (readIccp != hasIccp || (readIccp && (profileSize < 128u || std::string(name) != "Display P3" || memcmp(profile + 36u, "acsp", 4u) != 0 || memcmp(profile + 16u, "RGB ", 4u) != 0)))
+		{
+			return false;
+		}
+	}
+
+	Log::info() << "PNG color profiles: iCCP/sRGB chunks and lossless pixels verified.";
+	return true;
 }
 
 bool TestOpenImageLibraries::testPngDecodeStressTest()

@@ -164,7 +164,7 @@ bool Image::encodeImage(const Frame& frame, const std::string& imageType, std::v
 #ifdef OCEAN_MEDIA_OIL_SUPPORT_PNG
 	if (imageTypeOut == "png")
 	{
-		return ImagePng::encodeImage(frame, buffer, allowConversion, hasBeenConverted);
+		return ImagePng::encodeImage(frame, buffer, allowConversion, hasBeenConverted, properties.colorProfileName_);
 	}
 #endif // OCEAN_MEDIA_OIL_SUPPORT_PNG
 

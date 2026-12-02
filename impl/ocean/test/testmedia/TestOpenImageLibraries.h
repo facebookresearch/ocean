@@ -130,6 +130,12 @@ class OCEAN_TEST_MEDIA_EXPORT TestOpenImageLibraries
 		 */
 		static bool testPngDecodeStressTest();
 
+		/**
+		 * Tests PNG color profile chunks and lossless pixel round trips.
+		 * @return True, if succeeded
+		 */
+		static bool testPngColorProfiles();
+
 #endif // OCEAN_MEDIA_OIL_SUPPORT_PNG
 
 #ifdef OCEAN_MEDIA_OIL_SUPPORT_TIF

@@ -13,6 +13,8 @@
 #include "ocean/base/Frame.h"
 #include "ocean/base/ScopedObject.h"
 
+#include <string>
+
 #ifdef OCEAN_MEDIA_OIL_SUPPORT_PNG
 
 namespace Ocean
@@ -58,9 +60,10 @@ class OCEAN_MEDIA_OIL_EXPORT ImagePng
 		 * @param buffer The resulting buffer storing the binary information of the PNG image
 		 * @param allowConversion True, to allow an internal conversion of the frame if PNG does not support the given frame type; False, to prevent a conversion and to stop creating the buffer
 		 * @param hasBeenConverted Optional resulting statement whether the frame had to be converted to a different pixel format before it could be written; True, if so; False, if not
+		 * @param colorProfileName Optional color profile name; Display P3 is supported for RGB frames, sRGB for RGB and grayscale frames; other names are ignored
 		 * @return True, if succeeded; False, if the frame could not be written as PNG image
 		 */
-		static bool encodeImage(const Frame& frame, std::vector<uint8_t>& buffer, const bool allowConversion = true, bool* hasBeenConverted = nullptr);
+		static bool encodeImage(const Frame& frame, std::vector<uint8_t>& buffer, const bool allowConversion = true, bool* hasBeenConverted = nullptr, const std::string& colorProfileName = std::string());
 
 		/**
 		 * Returns whether a given pixel format is supported natively.
