@@ -9,7 +9,8 @@ package com.meta.ocean.app.demo.tracking.handtracker.android;
 
 import com.meta.ocean.base.BaseJni;
 import com.meta.ocean.platform.android.*;
-import com.meta.ocean.platform.android.application.*;
+import com.meta.ocean.platform.android.application.GLFrameViewActivity;
+import com.meta.ocean.platform.android.application.MessengerView;
 
 import com.google.mediapipe.framework.image.BitmapImageBuilder;
 import com.google.mediapipe.framework.image.MPImage;

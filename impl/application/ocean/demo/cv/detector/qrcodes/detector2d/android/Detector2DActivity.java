@@ -8,7 +8,7 @@
 package com.meta.ocean.app.demo.cv.detector.qrcodes.detector2d.android;
 
 import com.meta.ocean.platform.android.*;
-import com.meta.ocean.platform.android.application.*;
+import com.meta.ocean.platform.android.application.GLFrameViewActivity;
 
 import android.os.Bundle;
 

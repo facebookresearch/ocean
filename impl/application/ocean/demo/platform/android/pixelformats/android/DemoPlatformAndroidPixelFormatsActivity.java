@@ -9,7 +9,7 @@ package com.meta.ocean.app.demo.platform.android.pixelformats.android;
 
 import com.meta.ocean.base.BaseJni;
 import com.meta.ocean.platform.android.*;
-import com.meta.ocean.platform.android.application.*;
+import com.meta.ocean.platform.android.application.TextActivity;
 
 import android.graphics.*;
 import android.util.Log;
