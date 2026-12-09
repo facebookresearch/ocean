@@ -20,8 +20,8 @@
  * @ingroup applicationdemotrackingfeaturetrackerwin
  */
 class FeatureTrackerMainWindow :
-	virtual public Platform::Win::BitmapWindow,
-	virtual public Platform::Win::ApplicationWindow
+	virtual public Ocean::Platform::Win::BitmapWindow,
+	virtual public Ocean::Platform::Win::ApplicationWindow
 {
 	public:
 

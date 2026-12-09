@@ -22,8 +22,6 @@
  * @}
  */
 
-using namespace Ocean;
-
 /**
  * The Application Delegate of the Video Preview demo application.
  * @ingroup applicationdemomediavideopreviewios

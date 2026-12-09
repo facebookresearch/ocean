@@ -12,6 +12,8 @@
 
 #include "ocean/platform/win/Utilities.h"
 
+using namespace Ocean;
+
 FeatureTrackerMainWindow::FeatureTrackerMainWindow(HINSTANCE instance, const std::wstring& name, const std::vector<std::wstring>& commandArguments) :
 	Window(instance, name),
 	BitmapWindow(instance, name),

@@ -49,6 +49,8 @@
 	#endif
 #endif
 
+using namespace Ocean;
+
 FeatureTrackerWrapper::FeatureTrackerWrapper()
 {
 	// nothing to do here
