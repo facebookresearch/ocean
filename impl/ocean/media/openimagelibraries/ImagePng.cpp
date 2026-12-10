@@ -272,6 +272,7 @@ bool ImagePng::encodeImage(const Frame& frame, std::vector<uint8_t>& buffer, con
 
 	if ((pngColorType == PNG_COLOR_TYPE_RGB || pngColorType == PNG_COLOR_TYPE_RGBA) && (colorProfileName == "Display P3" || colorProfileName == "DCI-P3 D65 Gamut with sRGB Transfer" || colorProfileName == "kCGColorSpaceDisplayP3"))
 	{
+#if defined(PNG_WRITE_iCCP_SUPPORTED)
 		// ICC v4 matrix profile: Display P3 primaries, D65 white adapted to D50
 		// with Bradford, and the IEC 61966-2-1 transfer curve. Generated with Little CMS.
 		static constexpr std::array<uint8_t, 580> displayP3Profile =
@@ -316,6 +317,10 @@ bool ImagePng::encodeImage(const Frame& frame, std::vector<uint8_t>& buffer, con
 		};
 
 		png_set_iCCP(pngWriteStruct, pngInfoStruct, "Display P3", PNG_COMPRESSION_TYPE_BASE, displayP3Profile.data(), displayP3Profile.size());
+#else
+		png_destroy_write_struct(&pngWriteStruct, &pngInfoStruct);
+		return false;
+#endif
 	}
 	else if (colorProfileName == "sRGB IEC61966-2.1" || colorProfileName == "kCGColorSpaceSRGB")
 	{
