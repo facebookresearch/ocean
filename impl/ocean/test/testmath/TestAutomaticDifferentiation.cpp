@@ -1006,7 +1006,8 @@ bool TestAutomaticDifferentiation::testFunctions(const double testDuration)
 					scopedIteration.setInaccurate();
 				}
 
-				if (NumericT<T>::isNotEqual(autoDiff.derivative(), expectedDerivative))
+				// With x' = 1 both paths round the same product. Subtracting can fuse with the multiply and expose its rounding error.
+				if (autoDiff.derivative() != expectedDerivative)
 				{
 					scopedIteration.setInaccurate();
 				}
