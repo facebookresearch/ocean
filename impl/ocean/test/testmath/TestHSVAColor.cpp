@@ -459,7 +459,7 @@ bool TestHSVAColor::testInterpolate(const double testDuration)
 
 				const float expectedHue = Interpolation::linear(hueA, hueB, factor);
 
-				OCEAN_EXPECT_EQUAL(validation, interpolatedColor.hue(), expectedHue);
+				OCEAN_EXPECT_TRUE(validation, NumericF::angleIsEqual(interpolatedColor.hue(), expectedHue));
 			}
 			else
 			{
@@ -477,7 +477,7 @@ bool TestHSVAColor::testInterpolate(const double testDuration)
 
 				const float expectedHue = Interpolation::linear(hueA, hueB, factor);
 
-				OCEAN_EXPECT_EQUAL(validation, interpolatedColor.hue(), expectedHue);
+				OCEAN_EXPECT_TRUE(validation, NumericF::angleIsEqual(interpolatedColor.hue(), expectedHue));
 			}
 			else
 			{
