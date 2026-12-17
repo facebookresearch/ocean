@@ -50,8 +50,7 @@ jobs:
       - name: Install system dependencies
         if: ${{ steps.cache-thirdparty.outputs.cache-hit != 'true' }}
         run: |
-          sudo apt-get update
-          sudo apt-get upgrade -y
+          sudo apt-get -o Acquire::Retries=5 update
           sudo apt-get install -y -o Acquire::Retries=5 \
             git ninja-build zip libx11-dev libgtk-3-dev \
             liblzma-dev libgl1-mesa-dev libxcb-glx0-dev \
@@ -88,8 +87,7 @@ jobs:
 
       - name: Install system dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get upgrade -y
+          sudo apt-get -o Acquire::Retries=5 update
           sudo apt-get install -y -o Acquire::Retries=5 \
             git ninja-build zip libx11-dev libgtk-3-dev \
             liblzma-dev libgl1-mesa-dev libxcb-glx0-dev \
@@ -159,11 +157,15 @@ jobs:
 
       - name: Run tests
         run: |
-          mkdir -p $INSTALL_PATH/bin
-          cd $TEST_PATH
-          if !(ctest --output-on-failure $CTEST_ARGS); then
+          mkdir -p "$INSTALL_PATH/bin"
+          cd "$TEST_PATH" || exit 1
+          if ! ctest --output-on-failure $CTEST_ARGS; then
             echo "::warning::Re-running failed tests"
-            ctest --output-on-failure $CTEST_ARGS --rerun-failed
+            ctest --output-on-failure $CTEST_ARGS --rerun-failed || {
+              status=$?
+              sed 's/%/%25/g; s/^/::error::CTest failed: /' Testing/Temporary/LastTestsFailed.log || true
+              exit "$status"
+            }
           fi
         env:
           INSTALL_PATH: ${{ env.OCEAN_INSTALL_PATH }}/linux_x86_64_static${{ matrix.build_config == 'debug' && '_debug' || '' }}
