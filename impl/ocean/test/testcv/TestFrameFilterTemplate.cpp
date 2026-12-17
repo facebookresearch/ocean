@@ -710,7 +710,8 @@ bool TestFrameFilterTemplate::validateFilterWithFactor8BitPerChannel(const uint8
 														+ index3 * ringFactors[(3u + ringOffset) % 8u] + index4 * ringFactors[(4u + ringOffset) % 8u] + index5 * ringFactors[(5u + ringOffset) % 8u]
 														+ index6 * ringFactors[(6u + ringOffset) % 8u] + index7 * ringFactors[(7u + ringOffset) % 8u] + indexCenter * centerFactor) * factor);
 
-				if (NumericT<TResponse>::isNotEqual(filteredPtr[n], result))
+				// Both paths scale an exact integer sum once. Subtracting here can fuse with the multiply and expose its rounding error.
+				if (filteredPtr[n] != result)
 				{
 					return false;
 				}
