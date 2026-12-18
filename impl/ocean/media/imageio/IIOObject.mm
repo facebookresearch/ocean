@@ -23,6 +23,8 @@
 
 #include <ImageIO/ImageIO.h>
 
+#include <limits>
+
 namespace Ocean
 {
 
@@ -241,6 +243,37 @@ Frame IIOObject::loadFrameFromImage(CGImageRef cgImage, bool* containedPremultip
 		return Frame();
 	}
 
+	if (width == 0 || height == 0 || bytesPerRow == 0
+		|| width > std::numeric_limits<unsigned int>::max() || height > std::numeric_limits<unsigned int>::max()
+		|| bytesPerRow > std::numeric_limits<unsigned int>::max()
+		|| bytesPerRow > size_t(std::numeric_limits<CFIndex>::max()) / height)
+	{
+		return Frame();
+	}
+
+	FrameType::PixelFormat targetPixelFormat = pixelFormat;
+	if (pixelFormat == FrameType::FORMAT_RGB32 || pixelFormat == FrameType::FORMAT_RGB48)
+	{
+		targetPixelFormat = FrameType::FORMAT_RGB24;
+	}
+	else if (pixelFormat == FrameType::FORMAT_RGBA64)
+	{
+		targetPixelFormat = FrameType::FORMAT_RGBA32;
+	}
+
+	const unsigned int sourceBytesPerPixel = FrameType::planeBytesPerPixel(pixelFormat, 0u);
+	const unsigned int sourceBytesPerElement = FrameType::bytesPerDataType(FrameType::dataType(pixelFormat));
+	if (sourceBytesPerPixel == 0u || sourceBytesPerElement == 0u
+		|| width > bytesPerRow / sourceBytesPerPixel || bytesPerRow % sourceBytesPerElement != 0
+		|| !Frame::Plane::validateMemoryLayout((unsigned int)(width), (unsigned int)(height), FrameType::channels(targetPixelFormat), FrameType::bytesPerDataType(FrameType::dataType(targetPixelFormat)), 0u)
+		|| (targetPixelFormat == pixelFormat && cgColorSpaceMode != kCGColorSpaceModelIndexed
+			&& !FrameType::isProductInsideValueRange((unsigned int)(bytesPerRow), (unsigned int)(height))))
+	{
+		return Frame();
+	}
+
+	const size_t requiredBytes = height * bytesPerRow;
+
 	const bool isPremultiplied = alphaInfo == kCGImageAlphaPremultipliedLast || alphaInfo == kCGImageAlphaPremultipliedFirst;
 
 	if (containedPremultipliedAlpha != nullptr)
@@ -252,7 +285,7 @@ Frame IIOObject::loadFrameFromImage(CGImageRef cgImage, bool* containedPremultip
 
 	const ScopedCFDataRef data(CGDataProviderCopyData(provider.object()));
 
-	if (data.object() == nullptr || CFDataGetLength(data.object()) < height * bytesPerRow)
+	if (data.object() == nullptr || CFDataGetLength(data.object()) < 0 || size_t(CFDataGetLength(data.object())) < requiredBytes)
 	{
 		return Frame();
 	}
@@ -273,7 +306,6 @@ Frame IIOObject::loadFrameFromImage(CGImageRef cgImage, bool* containedPremultip
 		ocean_assert(pixelFormat == FrameType::FORMAT_Y8);
 		if (!result.set(FrameType((unsigned int)(width), (unsigned int)(height), pixelFormat, FrameType::ORIGIN_UPPER_LEFT), true /*forceOwner*/, true /*forceWritable*/, Indices32() /*paddingElements*/))
 		{
-			ocean_assert(false && "This should never happen!");
 			return Frame();
 		}
 
@@ -304,7 +336,6 @@ Frame IIOObject::loadFrameFromImage(CGImageRef cgImage, bool* containedPremultip
 	{
 		if (!result.set(FrameType((unsigned int)(width), (unsigned int)(height), FrameType::FORMAT_RGB24, FrameType::ORIGIN_UPPER_LEFT), true /*forceOwner*/, true /*forceWritable*/, Indices32() /*paddingElements*/))
 		{
-			ocean_assert(false && "This should never happen!");
 			return Frame();
 		}
 
@@ -336,7 +367,6 @@ Frame IIOObject::loadFrameFromImage(CGImageRef cgImage, bool* containedPremultip
 
 		if (!result.set(FrameType((unsigned int)(width), (unsigned int)(height), FrameType::FORMAT_RGB24, FrameType::ORIGIN_UPPER_LEFT), true /*forceOwner*/, true /*forceWritable*/, Indices32() /*paddingElements*/))
 		{
-			ocean_assert(false && "This should never happen!");
 			return Frame();
 		}
 
@@ -361,7 +391,6 @@ Frame IIOObject::loadFrameFromImage(CGImageRef cgImage, bool* containedPremultip
 
 		if (!result.set(FrameType((unsigned int)(width), (unsigned int)(height), FrameType::FORMAT_RGBA32, FrameType::ORIGIN_UPPER_LEFT), true /*forceOwner*/, true /*forceWritable*/, Indices32() /*paddingElements*/))
 		{
-			ocean_assert(false && "This should never happen!");
 			return Frame();
 		}
 
@@ -397,6 +426,10 @@ Frame IIOObject::loadFrameFromImage(CGImageRef cgImage, bool* containedPremultip
 		}
 
 		result = Frame(frameType, dataPtr, Frame::CM_COPY_REMOVE_PADDING_LAYOUT, dataPaddingElements, Timestamp(true));
+		if (!result.isValid())
+		{
+			return Frame();
+		}
 
 		if (isPremultiplied && convertPremultipliedAlpha)
 		{

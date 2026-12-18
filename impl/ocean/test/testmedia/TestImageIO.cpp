@@ -174,6 +174,12 @@ class TestImageIOGTestInstance : public ::testing::Test
 		}
 };
 
+TEST_F(TestImageIOGTestInstance, OversizedImageDecode)
+{
+	const uint8_t buffer[] = {0xff, 0x0a, 0x2c, 0x00, 0x3e, 0x00, 0xc2, 0x28, 0x01, 0xc1, 0xd1, 0x3e};
+	EXPECT_FALSE(Media::ImageIO::Image::decodeImage(buffer, sizeof(buffer)).isValid());
+}
+
 TEST_F(TestImageIOGTestInstance, BmpImageBGR24UpperLeft)
 {
 	EXPECT_TRUE(TestImageIO::testBmpImageEncodeDecode(1920u, 1080u, FrameType::FORMAT_BGR24, FrameType::ORIGIN_UPPER_LEFT, GTEST_TEST_DURATION));

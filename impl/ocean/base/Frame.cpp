@@ -2233,6 +2233,12 @@ Frame::Plane::Plane(const unsigned int width, const unsigned int height, const u
 	ocean_assert(elementTypeSize_ != 0u);
 
 	allocatedData_ = alignedMemory(size(), elementTypeSize, data_);
+	if (allocatedData_ == nullptr)
+	{
+		release();
+		return;
+	}
+
 	allocatedCapacity_ = size();
 	constData_ = data_;
 
@@ -2356,6 +2362,12 @@ Frame::Plane::Plane(const unsigned int width, const unsigned int height, const u
 		// all three copy modes copy the memory
 
 		allocatedData_ = alignedMemory(size(), elementTypeSize, data_);
+		if (allocatedData_ == nullptr)
+		{
+			release();
+			return;
+		}
+
 		allocatedCapacity_ = size();
 		constData_ = data_;
 
@@ -2611,7 +2623,6 @@ void* Frame::Plane::alignedMemory(const size_t size, const size_t alignment, voi
 		static_assert(sizeof(uint8_t) == 1, "Invalid data type!");
 
 		void* allocatedData = malloc(size + alignment);
-		ocean_assert(allocatedData != nullptr);
 
 		if (allocatedData != nullptr)
 		{
@@ -2829,8 +2840,6 @@ Frame::Frame(const FrameType& frameType, const PlaneInitializer<void>* planeInit
 
 		if (!planes_.back().isValid())
 		{
-			ocean_assert(false && "This should never happen!");
-
 			// we may have ran out of memory, so we need to release the entire frame
 
 			release();
