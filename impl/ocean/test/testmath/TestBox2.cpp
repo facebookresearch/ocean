@@ -275,8 +275,13 @@ bool TestBox2::testIntersects(const double testDuration)
 		const T centerDistanceX = NumericT<T>::abs(box0.center().x() - box1.center().x());
 		const T centerDistanceY = NumericT<T>::abs(box0.center().y() - box1.center().y());
 
-		const bool test = (box0.width() + box1.width()) * T(0.5) >= centerDistanceX
-							&& (box0.height() + box1.height()) * T(0.5) >= centerDistanceY;
+		const T marginX = (box0.width() + box1.width()) * T(0.5) - centerDistanceX;
+		const T marginY = (box0.height() + box1.height()) * T(0.5) - centerDistanceY;
+
+		const bool test = marginX >= T(0) && marginY >= T(0);
+
+		// for boxes (almost) touching each other, rounding errors in the center-based test can flip the result
+		const bool isAmbiguous = NumericT<T>::isEqual(marginX, T(0), epsilon) || NumericT<T>::isEqual(marginY, T(0), epsilon);
 
 		bool testEdges = box0.isInside(box1) || box1.isInside(box0);
 
@@ -314,9 +319,9 @@ bool TestBox2::testIntersects(const double testDuration)
 			}
 		}
 
-		ocean_assert(test == testEdges);
+		ocean_assert(isAmbiguous || test == testEdges);
 
-		if (result != test)
+		if (!isAmbiguous && result != test)
 		{
 			scopedIteration.setInaccurate();
 		}
