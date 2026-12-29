@@ -438,7 +438,7 @@ inline Lock::Lock()
 
 	InitializeCriticalSection(&criticalSection_);
 
-#elif defined(__APPLE__) || defined(__linux__) || defined(__EMSCRIPTEN__)
+#elif defined(__APPLE__) || defined(__linux__) || defined(__EMSCRIPTEN__) || defined(__wasi__)
 
 	pthread_mutexattr_t mutexAttribute;
 	pthread_mutexattr_init(&mutexAttribute);

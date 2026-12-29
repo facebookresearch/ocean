@@ -417,7 +417,7 @@ using WStrings = std::vector<std::wstring>;
 
 
 // Defines OCEAN_LITTLE_ENDIAN on platforms with little endian byte order, do not define it on big endian platforms
-#if defined(_WINDOWS) || defined(_ANDROID) || defined(__APPLE__) || defined(__linux__) || defined(__EMSCRIPTEN__)
+#if defined(_WINDOWS) || defined(_ANDROID) || defined(__APPLE__) || defined(__linux__) || defined(__EMSCRIPTEN__) || defined(__wasi__)
 	#ifndef OCEAN_LITTLE_ENDIAN
 		#define OCEAN_LITTLE_ENDIAN
 	#endif
@@ -639,7 +639,7 @@ inline constexpr bool oceanFalse()
 
 	#define OCEAN_PLATFORM_BUILD_ANDROID
 
-#elif defined(__linux__) || defined(__EMSCRIPTEN__)
+#elif defined(__linux__) || defined(__EMSCRIPTEN__) || defined(__wasi__)
 
 	#define OCEAN_PLATFORM_BUILD_LINUX
 
