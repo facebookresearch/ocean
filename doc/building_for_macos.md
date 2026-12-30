@@ -101,12 +101,19 @@ Build Ocean and then open the generated Xcode project:
 ```bash
 cd /path/to/ocean
 
-# Configure only (to generate the Xcode project)
-python build/python/build_ocean.py --configure-only --generator Xcode
+# Configure only (to generate the Xcode project). Pass the configuration the
+# third-party libraries were built for: without --config, the script requires
+# both debug and release third-party builds.
+python build/python/build_ocean.py --configure-only --generator Xcode --config debug
 
 # Open in Xcode
 open ocean_build/macos_arm64_static_debug/ocean.xcodeproj
 ```
+
+With release-only third-party libraries, pass `--config release` instead; the
+project is then `ocean_build/macos_arm64_static/ocean.xcodeproj`. On an Intel
+Mac the default target is `macos_x86_64`, so replace `arm64` with `x86_64` in
+both paths.
 
 ### Option B: Manual CMake Configuration
 
