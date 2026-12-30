@@ -134,8 +134,10 @@ cmake --build build_win --config Release --target install
 To open the project in Visual Studio after configuration:
 
 ```powershell
-# Configure the project
-python build/python/build_ocean.py --configure-only
+# Configure the project. Pass the configuration the third-party libraries were
+# built for: without --config, the script requires both debug and release
+# third-party builds.
+python build/python/build_ocean.py --configure-only --config release
 
 # Open in Visual Studio
 start ocean_build\win_x64_vc143_static\ocean.sln

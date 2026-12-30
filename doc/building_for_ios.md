@@ -117,12 +117,17 @@ Build Ocean and then open the generated Xcode project:
 ```bash
 cd /path/to/ocean
 
-# Configure only (to generate Xcode project)
-python build/python/build_ocean.py --target ios_arm64 --configure-only
+# Configure only (to generate Xcode project). Pass the configuration the
+# third-party libraries were built for: without --config, the script requires
+# both debug and release third-party builds.
+python build/python/build_ocean.py --target ios_arm64 --configure-only --config debug
 
-# Open in Xcode (adjust the path to match your build config)
+# Open in Xcode
 open ocean_build/ios_arm64_static_debug/ocean.xcodeproj
 ```
+
+With release-only third-party libraries, pass `--config release` instead; the
+project is then `ocean_build/ios_arm64_static/ocean.xcodeproj`.
 
 ### Option B: Manual CMake Configuration
 
